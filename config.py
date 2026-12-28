@@ -234,7 +234,8 @@ class DrainConfig(object):
 
             def candidates():
                 yield os.path.dirname(self.fname)
-                yield os.environ["HOME"]
+                if "HOME" in os.environ:
+                    yield os.environ["HOME"]
                 # try homedir of effective user. if user runs draintasker
                 # with sudo, HOME often has a value for the real user.
                 try:
