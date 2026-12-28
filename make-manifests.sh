@@ -83,7 +83,7 @@ for d in $(find $2 -mindepth 1 -maxdepth 1 -type d | sort); do
     }
     for f in $(ls *.{arc,warc,arc.gz,warc.gz} 2>/dev/null); do
       (( warc_count++ ))
-      if [ $MD5SUM -eq '0' ]; then
+      if [ "${MD5SUM:-1}" -eq '0' ]; then
         echo "  NO md5sum $(basename $f) >> $OPEN"
         echo "-  $(basename $f)" >&100
       else

@@ -41,6 +41,9 @@ class DrainConfig(object):
     def check_integer(self, name):
         self.__check(name, is_integer, 'must be an integer')
 
+    def check_boolean(self, name):
+        self.__check(name, is_boolean, 'must be a bool or an integer')
+
     def validate(self):
         self.__check('crawljob', is_name, 'must be alpha-numeric')
         self.__check('job_dir', os.path.isdir, 'must be a directory')
@@ -84,10 +87,12 @@ class DrainConfig(object):
             if not metadata.get(key, None):
                 raise ValueError('%s is missing' % key)
 
-        # derive is int
-        self.check_integer('derive')
-        # compact_names is int
-        self.check_integer('compact_names')
+        # derive is boolean
+        self.check_boolean('derive')
+        # compact_names is boolean
+        self.check_boolean('compact_names')
+        self.check_boolean('md5sum')
+        self.check_boolean('verify_gzip')
 
         return True
 
@@ -255,6 +260,12 @@ class DrainConfig(object):
                     pass
             return None
                 
+        if param in ('derive', 'verify_gzip', 'md5sum'):
+            # boolean parameters -> 0/1 (default 1)
+            return int(bool(self.cfg.get(param, 1)))
+        if param in ('compact_names',):
+            # boolean parameters -> 0/1 (default 0)
+            return int(bool(self.cfg.get(param, 0)))
         return self.cfg.get(param)
 
     def iteritems(self):
