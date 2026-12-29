@@ -64,7 +64,7 @@ function query_user {
 # decompose WARC-NAME according to WARC_NAME_PATTERN and stores
 # each component into variable ${VAR_PREFIX}COMPONENT
 function parse_warc_name {
-  local re=$(sed -e 's/{[^}]*}/(.*)/g' <<<"$WARC_NAME_PATTERN")
+  local re=$WARC_NAME_CAPTURE_RE
   local names=($(sed -e 's/[^}]*{\([^}]*\)}[^{]*/\1 /g' <<<"$WARC_NAME_PATTERN") ext gz)
 
   if [[ "$1" =~ ^$re(\.w?arc(\.gz)?)$ ]]; then
@@ -123,6 +123,7 @@ xfer_home=$($BIN/config.py $CONFIG xfer_dir)
 max_GB=$($BIN/config.py $CONFIG max_size)
 compactify=$($BIN/config.py $CONFIG compact_names)
 WARC_NAME_PATTERN="$($BIN/config.py $CONFIG warc_name_pattern)"
+WARC_NAME_CAPTURE_RE="$($BIN/config.py $CONFIG warc_name_regex)"
 item_naming="$($BIN/config.py $CONFIG item_name_template)"
 ITEM_NAME_TEMPLATE="$($BIN/config.py $CONFIG item_name_template_sh)"
 verify_gzip=$($BIN/config.py $CONFIG verify_gzip)

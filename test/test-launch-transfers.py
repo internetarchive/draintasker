@@ -14,6 +14,17 @@ from testutils import *
 
 class LaunchTransfersTest(unittest.TestCase):
     
+    def testHyphenatedHostMetadata(self):
+        ws = TestSpace(dict(TESTCONF, WARC_naming=1))
+        names = ['TEST-CRAWL-20250908193000723-%05d-crawl-hq23.example.org' % n
+                 for n in (167, 168)]
+        ws.prepare_launch_transfers('TEST-CRAWL-00167-00168', names)
+        result = subprocess.run([bin('s3-launch-transfers.sh'), ws.configpath,
+                                 '1', 'test'], capture_output=True, text=True,
+                                check=True)
+        self.assertIn('x-archive-meta-firstfileserial:00167', result.stderr)
+        self.assertIn('x-archive-meta-lastfileserial:00168', result.stderr)
+
     def testSubstringFilename(self):
         """test for #5 - s3-launch-transfers.sh sends bad Content-MD5 header
         when there are multiple files sharing substring in their filenames.
