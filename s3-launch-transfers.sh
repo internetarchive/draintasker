@@ -63,7 +63,7 @@ function echorun {
 }
 
 function parse_warc_name {
-  local re=$(sed -e 's/{[^}]*}/(.*)/g' <<<"$WARC_NAME_PATTERN")
+  local re=$WARC_NAME_CAPTURE_RE
   local names=($(sed -e 's/[^}]*{\([^}]*\)}[^{]*/\1 /g' <<<"$WARC_NAME_PATTERN") ext gz)
 
   if [[ "$1" =~ ^$re(\.w?arc(\.gz)?)$ ]]; then
@@ -357,6 +357,7 @@ xfer_job_dir=$($GETCONF $CONFIG xfer_dir)
 crawljob=$($GETCONF $CONFIG crawljob)
 crawlhost=$($GETCONF $CONFIG crawlhost)
 WARC_NAME_PATTERN=$($GETCONF $CONFIG warc_name_pattern_upload)
+WARC_NAME_CAPTURE_RE=$($GETCONF $CONFIG warc_name_regex_upload)
 
 for d in $(find $xfer_job_dir -mindepth 1 -maxdepth 1 -type d | sort)
 do

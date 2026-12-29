@@ -60,13 +60,39 @@ class PackWarcsTest(unittest.TestCase):
         # until we write separate test-scripts for them. not doing
         # programmatic check of their behavior. script output must be
         # examined.
-        p = subprocess.Popen([bin('make-manifests.sh'), ws.xferdir])
+        p = subprocess.Popen([bin('make-manifests.sh'), ws.configpath, ws.xferdir])
         rc = p.wait()
         self.assertEqual(0, rc)
 
         p = subprocess.Popen([bin('s3-launch-transfers.sh'), ws.configpath, '1', 'test'])
         rc = p.wait()
         self.assertEqual(0, rc)
+
+    def testHyphenatedHost(self):
+        for naming, host in [(1, 'crawl-hq23.example.org'),
+                             (2, '2145~crawl-hq23.example.org~9443')]:
+            with self.subTest(naming=naming):
+                ws = TestSpace(dict(TESTCONF, WARC_naming=naming))
+                names = ['TEST-CRAWL-20250908193000723-%05d-%s' % (n, host)
+                         for n in (167, 168)]
+                warcs = ws.create_warcs(names, size=1024)
+                total_size = sum(os.path.getsize(w) for w in warcs)
+                with open(os.path.join(ws.jobdir, 'FINISH_DRAIN'), 'w'):
+                    pass
+                subprocess.check_call([bin('pack-warcs.sh'), ws.configpath, '1'])
+                item = 'TEST-CRAWL-20250908193000723-00167-00168-crawl-hq23'
+                self.check_item_dir(ws, item, warcs, total_size)
+
+    def testCompactHyphenatedHost(self):
+        ws = TestSpace(dict(TESTCONF, WARC_naming=1, compact_names=1))
+        ws.create_warcs(['TEST-CRAWL-20250908193000723-00167-crawl-hq23.example.org'],
+                        size=1024)
+        with open(os.path.join(ws.jobdir, 'FINISH_DRAIN'), 'w'):
+            pass
+        subprocess.check_call([bin('pack-warcs.sh'), ws.configpath, '1'])
+        item = os.path.join(ws.xferdir, 'TEST-CRAWL-20250908193000-crawl-hq23')
+        self.assertTrue(os.path.isfile(os.path.join(
+            item, 'TEST-CRAWL-20250908193000-00167.warc.gz')))
 
     def testCustomNaming(self):
         

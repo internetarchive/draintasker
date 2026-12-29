@@ -146,6 +146,15 @@ class DrainConfig(object):
         else:
             return self.warc_name_pattern
 
+    @staticmethod
+    def warc_name_regex(pattern):
+        """Build the Bash capture groups used for packing and upload."""
+        # Anchor the intervening fields so hyphens in the host cannot move
+        # the timestamp and serial into the prefix. Keep custom names flexible.
+        if pattern == '{prefix}-{timestamp}-{serial}-{host}':
+            return r'(.*)-([0-9]{14,17})-([0-9]+)-(.*)'
+        return re.sub(r'\{[^}]*\}', '(.*)', pattern)
+
     @property
     def item_name_template(self):
         naming = self.get_param('item_naming')
@@ -173,6 +182,10 @@ class DrainConfig(object):
             return self.warc_name_pattern
         if param == 'warc_name_pattern_upload':
             return self.warc_name_pattern_upload
+        if param == 'warc_name_regex':
+            return self.warc_name_regex(self.warc_name_pattern)
+        if param == 'warc_name_regex_upload':
+            return self.warc_name_regex(self.warc_name_pattern_upload)
         if param == 'item_name_template':
             return self.item_name_template
         if param == 'item_name_template_sh':
